@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>For You ❤️</title>
+<style>
+body{
+  font-family: Arial, sans-serif;
+  background: #0f172a;
+  color: white;
+  text-align: center;
+}
+h1{ margin-top:20px; }
+.game{
+  display:grid;
+  grid-template-columns: repeat(4, 80px);
+  gap:10px;
+  justify-content:center;
+  margin-top:30px;
+}
+.card{
+  width:80px;
+  height:80px;
+  background:#1e293b;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:30px;
+  cursor:pointer;
+  border-radius:10px;
+}
+.card.flipped{
+  background:#ec4899;
+}
+#message{
+  margin-top:30px;
+  font-size:18px;
+}
+</style>
+</head>
+<body>
+
+<h1>Hey ❤️ Please play till the end</h1>
+<p>Match the cards… I promise something special</p>
+
+<div class="game" id="game"></div>
+<div id="message"></div>
+
+<script>
+const symbols = ["💖","💖","🥺","🥺","🌸","🌸","✨","✨","💌","💌","❤️","❤️","😔","😔","😊","😊"];
+let shuffled = symbols.sort(() => 0.5 - Math.random());
+
+let first = null;
+let second = null;
+let lock = false;
+let matches = 0;
+
+const game = document.getElementById("game");
+const message = document.getElementById("message");
+
+shuffled.forEach(sym=>{
+  const card = document.createElement("div");
+  card.className="card";
+  card.innerHTML="❓";
+  card.dataset.sym=sym;
+
+  card.onclick=()=>{
+    if(lock || card.classList.contains("flipped")) return;
+
+    card.classList.add("flipped");
+    card.innerHTML=sym;
+
+    if(!first){
+      first=card;
+    }else{
+      second=card;
+      lock=true;
+
+      if(first.dataset.sym===second.dataset.sym){
+        matches++;
+        reset();
+        if(matches===8){
+          message.innerHTML = `
+          <h2>I’m sorry ❤️</h2>
+          <p>I know I hurt you.</p>
+          <p>I miss your smile.</p>
+          <p>Please forgive me… I really care.</p>
+          `;
+        }
+      }else{
+        setTimeout(()=>{
+          first.classList.remove("flipped");
+          second.classList.remove("flipped");
+          first.innerHTML="❓";
+          second.innerHTML="❓";
+          reset();
+        },800);
+      }
+    }
+  };
+
+  game.appendChild(card);
+});
+
+function reset(){
+  [first,second,lock]=[null,null,false];
+}
+</script>
+
+</body>
+</html>
